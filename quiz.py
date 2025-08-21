@@ -6,15 +6,19 @@ questions = [
     "What is the capital of France?",
     "Which planet is known as the Red Planet?",
     "Who developed the theory of relativity?",
+    "Who developed the theory of relativity?",
+    "Who developed the theory of relativity?"
 ]
 
 options = [
     ["Berlin", "Madrid", "Paris", "Rome"],
     ["Earth", "Mars", "Jupiter", "Venus"],
     ["Isaac Newton", "Albert Einstein", "Nikola Tesla", "Galileo Galilei"],
+    ["Isaac Newton", "Albert Einstein", "Nikola Tesla", "Galileo Galilei"],
+    ["Isaac Newton", "Albert Einstein", "Nikola Tesla", "Galileo Galilei"],
 ]
 
-answers = [2, 1, 1]  # indexes of correct answers
+answers = [2, 1, 1, 1, 1]  # indexes of correct answers
 
 
 class QuizApp:
@@ -37,19 +41,21 @@ class QuizApp:
         self.score = 0
         self.selections = [None] * len(questions)  # store selected answers
 
+        self.quiz_frame = tk.Frame(self.root)
+
         # Question Number Label
-        self.q_number_label = tk.Label(root, text="", font=(self.font, 14), background= self.background_color)
+        self.q_number_label = tk.Label(self.quiz_frame, text="", font=(self.font, 14), background= self.background_color)
         self.q_number_label.pack(pady=5)
 
         # Question Label
-        self.question_label = tk.Label(root, text="", font=(self.font, 17), wraplength=375, justify="left", background= self.background_color)
+        self.question_label = tk.Label(self.quiz_frame, text="", font=(self.font, 17), wraplength=375, justify="left", background= self.background_color)
         self.question_label.pack(pady=10)
 
         # Options (square buttons)
         self.option_buttons = []
         for i in range(4):
             btn = tk.Button(
-                root, text="", font=(self.font, 12),
+                self.quiz_frame, text="", font=(self.font, 12),
                 width=40, height=1,
                 fg= self.button_color,
                 bg = self.button_color,
@@ -61,7 +67,7 @@ class QuizApp:
             self.option_buttons.append(btn)
 
         # Navigation Buttons (Previous & Next)
-        nav_frame = tk.Frame(root)
+        nav_frame = tk.Frame(self.quiz_frame)
         nav_frame.pack(pady=20)
 
         self.prev_button = tk.Button(nav_frame, text="Previous", command=self.prev_question, font=(self.font, 12))
@@ -71,6 +77,7 @@ class QuizApp:
         self.next_button.grid(row=0, column=1, padx=10)
 
         self.load_question()
+        self.quiz_frame.place(relx=.25, rely=.15)
 
     def load_question(self):
         """Load question and options"""
@@ -131,32 +138,30 @@ class QuizApp:
     def show_result(self):
         """Show final score"""
         # Calculate score
+
+        
         self.score = sum(1 for i, sel in enumerate(self.selections) if sel == answers[i])
         scorePercent = round((self.score / len(questions)) * 100)
 
-        # clear
+        # clear window
         for widget in self.root.winfo_children():
             widget.destroy()
 
+        self.score_frame = tk.Frame(self.root)
         # title
-        tk.Label(self.root, text=f"Score: {self.score} / {len(questions)} | {scorePercent}%", font=(self.font, 16, "bold")).pack(pady=5)
+        tk.Label(self.score_frame, text=f"Score: {self.score} / {len(questions)} | {scorePercent}%", font=(self.font, 16, "bold")).pack()
 
         # pass or fail feedback
         if scorePercent >= 75:
-            tk.Label(self.root, text=f"PASS", font=(self.font, 16, "bold")).pack()
+            tk.Label(self.score_frame, text=f"PASS", font=(self.font, 16, "bold")).pack()
         else:
-            tk.Label(self.root, text=f"FAIL", font=(self.font, 16, "bold")).pack()
+            tk.Label(self.score_frame, text=f"FAIL", font=(self.font, 16, "bold")).pack()
 
+        self.score_frame.pack(pady=20)
         
         scroll_frame = ScrollableFrame(self.root)
-
-        # for i in range(50):
-        #     tk.Label(scroll_frame.scrollable_frame, text="Sample scrolling label").pack()
-
        
-        
-
-
+        tk.Label(scroll_frame.scrollable_frame, text= "Question Results", font=(self.font, 16, "bold"), bg="#eeeded").pack(pady=10)
         for index, question in enumerate(questions):
             QuestionResult(self.root, index, question, scroll_frame.scrollable_frame, self.font, self.selections)
 
@@ -198,9 +203,9 @@ class QuestionResult:
 class ScrollableFrame(tk.Frame):
     def __init__(self, container, *args, **kwargs):
         super().__init__(container, *args, **kwargs)
-        canvas = tk.Canvas(self, height=350, width=600)
+        canvas = tk.Canvas(self, height=350, width=600, bg="#eeeded")
         scrollbar = tk.Scrollbar(self, orient="vertical", command=canvas.yview)
-        self.scrollable_frame = tk.Frame(canvas)
+        self.scrollable_frame = tk.Frame(canvas, bg="#eeeded")
 
         self.scrollable_frame.bind(
             "<Configure>",
