@@ -19,45 +19,55 @@ answers = [2, 1, 1]  # indexes of correct answers
 
 class QuizApp:
     def __init__(self, root):
+
         self.root = root
         self.root.title("Quiz App")
+        self.font = "Tahoma"
+        self.background_color = "white"
+        self.button_color = "black"
+        root.tk_setPalette(background="#FFFFFF")
 
         # Set fixed window size
-        self.root.geometry("500x400")
+        self.root.geometry("700x500")
         self.root.resizable(False, False)
+        
+        self.root["bg"] = self.background_color
 
         self.q_no = 0
         self.score = 0
         self.selections = [None] * len(questions)  # store selected answers
 
         # Question Number Label
-        self.q_number_label = tk.Label(root, text="", font=("Arial", 12, "bold"))
+        self.q_number_label = tk.Label(root, text="", font=(self.font, 14), background= self.background_color)
         self.q_number_label.pack(pady=5)
 
         # Question Label
-        self.question_label = tk.Label(root, text="", font=("Arial", 14), wraplength=450, justify="left")
+        self.question_label = tk.Label(root, text="", font=(self.font, 17), wraplength=375, justify="left", background= self.background_color)
         self.question_label.pack(pady=10)
 
         # Options (square buttons)
         self.option_buttons = []
         for i in range(4):
             btn = tk.Button(
-                root, text="", font=("Arial", 12),
-                width=25, height=2,
-                relief="raised", bg="lightgray",
+                root, text="", font=(self.font, 12),
+                width=40, height=1,
+                fg= self.button_color,
+                bg = self.button_color,
+                bd = 0,
+                # activebackground= self.button_color,
                 command=lambda idx=i: self.select_option(idx)
             )
-            btn.pack(pady=5)
+            btn.pack(pady=4)
             self.option_buttons.append(btn)
 
         # Navigation Buttons (Previous & Next)
         nav_frame = tk.Frame(root)
         nav_frame.pack(pady=20)
 
-        self.prev_button = tk.Button(nav_frame, text="Previous", command=self.prev_question, font=("Arial", 12))
+        self.prev_button = tk.Button(nav_frame, text="Previous", command=self.prev_question, font=(self.font, 12))
         self.prev_button.grid(row=0, column=0, padx=10)
 
-        self.next_button = tk.Button(nav_frame, text="Next", command=self.next_question, font=("Arial", 12))
+        self.next_button = tk.Button(nav_frame, text="Next", command=self.next_question, font=(self.font, 12))
         self.next_button.grid(row=0, column=1, padx=10)
 
         self.load_question()
@@ -96,9 +106,9 @@ class QuizApp:
         """Highlight the selected button"""
         for i, btn in enumerate(self.option_buttons):
             if i == idx:
-                btn.config(bg="lightblue", relief="sunken")
+                btn.config(bg="darkgray")
             else:
-                btn.config(bg="lightgray", relief="raised")
+                btn.config(bg="lightgray")
 
     def next_question(self):
         """Go to next question or finish"""
@@ -122,8 +132,94 @@ class QuizApp:
         """Show final score"""
         # Calculate score
         self.score = sum(1 for i, sel in enumerate(self.selections) if sel == answers[i])
-        messagebox.showinfo("Result", f"Your Score: {self.score}/{len(questions)}")
-        self.root.destroy()
+        scorePercent = round((self.score / len(questions)) * 100)
+
+        # clear
+        for widget in self.root.winfo_children():
+            widget.destroy()
+
+        # title
+        tk.Label(self.root, text=f"Score: {self.score} / {len(questions)} | {scorePercent}%", font=(self.font, 16, "bold")).pack(pady=5)
+
+        # pass or fail feedback
+        if scorePercent >= 75:
+            tk.Label(self.root, text=f"PASS", font=(self.font, 16, "bold")).pack()
+        else:
+            tk.Label(self.root, text=f"FAIL", font=(self.font, 16, "bold")).pack()
+
+        
+        scroll_frame = ScrollableFrame(self.root)
+
+        # for i in range(50):
+        #     tk.Label(scroll_frame.scrollable_frame, text="Sample scrolling label").pack()
+
+       
+        
+
+
+        for index, question in enumerate(questions):
+            QuestionResult(self.root, index, question, scroll_frame.scrollable_frame, self.font, self.selections)
+
+        scroll_frame.pack()
+
+
+class QuestionResult:
+    def __init__(self, root, q_no, q, frame, font, selections):
+        self.root = root
+        self.q_no = q_no
+        self.q = q
+
+        q_frame = tk.Frame(frame,  
+                           width=600,
+                           bg = "lightgrey")
+
+        tk.Label(q_frame, 
+                 text= q, 
+                 justify='left', 
+                 bg = "lightgrey",
+                 font=(font, 12, "bold")).pack(fill="x", padx=10, pady=2)
+        
+        tk.Label(q_frame, 
+                 text= f"Your answer: {options[q_no][selections[q_no]]}", 
+                 font=(font, 12), 
+                 bg = "lightgrey",
+                 justify='left').pack(padx=10, pady=2)
+        tk.Label(q_frame, 
+                 text= f"Correct Answer: {options[q_no][answers[q_no]]}", 
+                 font=(font, 12), 
+                 bg = "lightgrey",
+                 justify='left').pack(padx=10, pady=2)
+
+        q_frame.pack(anchor="center",  fill="x", expand=True, pady=10)
+        # q_frame.pack_propagate(False)  
+
+
+
+class ScrollableFrame(tk.Frame):
+    def __init__(self, container, *args, **kwargs):
+        super().__init__(container, *args, **kwargs)
+        canvas = tk.Canvas(self, height=350, width=600)
+        scrollbar = tk.Scrollbar(self, orient="vertical", command=canvas.yview)
+        self.scrollable_frame = tk.Frame(canvas)
+
+        self.scrollable_frame.bind(
+            "<Configure>",
+            lambda e: canvas.configure(
+                scrollregion=canvas.bbox("all")
+            )
+        )
+        canvas.create_window((300,0), window=self.scrollable_frame, anchor="n")
+
+        canvas.configure(yscrollcommand=scrollbar.set)
+
+        canvas.pack(side="left", fill="both", expand=True)
+        scrollbar.pack(side="right", fill="y")
+
+    
+        
+
+
+
 
 
 # Run App
