@@ -19,3 +19,9 @@ class QuizApp:
     def __init__(self, root):
         self.root = root
         self.root.title(QuizApp)
+
+        self.option_buttons = []
+        for i in range(4):
+            btn 
+
+

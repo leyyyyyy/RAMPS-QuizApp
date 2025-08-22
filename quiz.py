@@ -70,11 +70,21 @@ class QuizApp:
         nav_frame = tk.Frame(self.quiz_frame)
         nav_frame.pack(pady=20)
 
-        self.prev_button = tk.Button(nav_frame, text="Previous", command=self.prev_question, font=(self.font, 12))
-        self.prev_button.grid(row=0, column=0, padx=10)
+        self.prev_button = tk.Button(nav_frame, 
+                                     text="Previous", 
+                                     command=self.prev_question, 
+                                     font=(self.font, 12),
+                                     borderwidth=0,
+                                     bg="lightgrey")
+        self.prev_button.grid(row=0, column=0, padx=20)
 
-        self.next_button = tk.Button(nav_frame, text="Next", command=self.next_question, font=(self.font, 12))
-        self.next_button.grid(row=0, column=1, padx=10)
+        self.next_button = tk.Button(nav_frame, 
+                                     text="Next", 
+                                     command=self.next_question, 
+                                     font=(self.font, 12), 
+                                     borderwidth=0,
+                                     bg="lightgrey")
+        self.next_button.grid(row=0, column=1, padx=20)
 
         self.load_question()
         self.quiz_frame.place(relx=.25, rely=.15)
