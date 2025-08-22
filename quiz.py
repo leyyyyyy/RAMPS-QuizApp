@@ -59,6 +59,7 @@ class QuizApp:
                 width=40, height=1,
                 fg= self.button_color,
                 bg = self.button_color,
+                activebackground='darkgrey',
                 bd = 0,
                 # activebackground= self.button_color,
                 command=lambda idx=i: self.select_option(idx)
@@ -183,26 +184,31 @@ class QuestionResult:
         self.root = root
         self.q_no = q_no
         self.q = q
+        self.bg_color = "#ffffff"
+
+        if options[q_no][selections[q_no]] == options[q_no][answers[q_no]]:
+            self.bg_color = "#a6ce9d"  
+        else:
+            self.bg_color = "#ce9d9d"
 
         q_frame = tk.Frame(frame,  
-                           width=600,
-                           bg = "lightgrey")
-
+                            width=600,
+                            bg = self.bg_color)
         tk.Label(q_frame, 
                  text= q, 
                  justify='left', 
-                 bg = "lightgrey",
+                 bg = self.bg_color,
                  font=(font, 12, "bold")).pack(fill="x", padx=10, pady=2)
         
         tk.Label(q_frame, 
                  text= f"Your answer: {options[q_no][selections[q_no]]}", 
                  font=(font, 12), 
-                 bg = "lightgrey",
+                 bg = self.bg_color,
                  justify='left').pack(padx=10, pady=2)
         tk.Label(q_frame, 
                  text= f"Correct Answer: {options[q_no][answers[q_no]]}", 
                  font=(font, 12), 
-                 bg = "lightgrey",
+                 bg = self.bg_color,
                  justify='left').pack(padx=10, pady=2)
 
         q_frame.pack(anchor="center",  fill="x", expand=True, pady=10)
